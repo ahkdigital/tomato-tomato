@@ -1,4 +1,5 @@
 # Tomato Tomato 🍅
+Pronounced: Toe•may•toe Toe•mah•toe
 
 A colorful, pastel-themed Pomodoro timer extension for GNOME Shell (46–52).
 
