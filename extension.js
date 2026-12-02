@@ -29,9 +29,21 @@ const ALL_PHASE_CLASSES = [
 ];
 
 function setPhaseClass(actor, activeClass) {
-    for (const cls of ALL_PHASE_CLASSES)
-        actor.remove_style_class_name(cls);
+    if (actor.has_style_class_name(activeClass))
+        return;
+    for (const cls of ALL_PHASE_CLASSES) {
+        if (cls !== activeClass)
+            actor.remove_style_class_name(cls);
+    }
     actor.add_style_class_name(activeClass);
+}
+
+function setToggleClass(actor, cls, enabled) {
+    const has = actor.has_style_class_name(cls);
+    if (enabled && !has)
+        actor.add_style_class_name(cls);
+    else if (!enabled && has)
+        actor.remove_style_class_name(cls);
 }
 
 const TomatoIndicator = GObject.registerClass(
@@ -43,6 +55,14 @@ class TomatoIndicator extends PanelMenu.Button {
         this._settings = extension.getSettings();
         this._icons = {};
         this._settingsSignalIds = [];
+        this._menuOpenSignalId = 0;
+
+        // Cached UI state to avoid redundant CSS/Cairo/actor churn on 1-second ticks
+        this._lastIconName = null;
+        this._lastPanelTimeStr = null;
+        this._lastPanelVisualKey = null;
+        this._lastPopupVisualKey = null;
+        this._lastCycleKey = null;
 
         this._soundPlayer = new SoundPlayer(extension.path, this._settings);
         this._engine = new TimerEngine(this._settings, {
@@ -53,6 +73,12 @@ class TomatoIndicator extends PanelMenu.Button {
         this._buildPanelWidget();
         this._buildPopupMenu();
         this._connectSettings();
+
+        this._menuOpenSignalId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
+            if (isOpen)
+                this._refreshPopup();
+        });
+
         this._refreshUI();
     }
 
@@ -446,26 +472,60 @@ class TomatoIndicator extends PanelMenu.Button {
     }
 
     _refreshUI() {
+        this._refreshPanel();
+        if (this.menu.isOpen)
+            this._refreshPopup();
+    }
+
+    _refreshPanel() {
         const theme = this._currentTheme();
-        const phaseTheme = PHASE_THEMES[this._engine.phase] ?? PHASE_THEMES.work;
         const mode = this._settings.get_string('display-mode');
         const showTimeInPanel = this._settings.get_boolean('show-time-in-panel');
         const timeStr = formatTime(this._engine.remainingSeconds);
-        const remainingPct = Math.round((1 - this._engine.progress) * 100);
 
-        // Panel icon & phase tint
-        this._panelIcon.gicon = this._getTomatoIcon(theme.icon);
+        // Panel icon & phase pill — only touch when changed
+        if (this._lastIconName !== theme.icon) {
+            this._panelIcon.gicon = this._getTomatoIcon(theme.icon);
+            this._lastIconName = theme.icon;
+        }
         setPhaseClass(this._panelPill, theme.cssClass);
-        this._panelTimeLabel.text = timeStr;
 
-        this._panelBar.visible = mode === 'bar';
-        this._panelCircle.visible = mode === 'circle';
-        this._panelTimeLabel.visible = mode === 'clock' || showTimeInPanel;
+        const showBar = mode === 'bar';
+        const showCircle = mode === 'circle';
+        const showTime = mode === 'clock' || showTimeInPanel;
 
-        if (mode === 'bar')
-            this._panelBar.queue_repaint();
-        else if (mode === 'circle')
-            this._panelCircle.queue_repaint();
+        if (this._panelBar.visible !== showBar)
+            this._panelBar.visible = showBar;
+        if (this._panelCircle.visible !== showCircle)
+            this._panelCircle.visible = showCircle;
+        if (this._panelTimeLabel.visible !== showTime)
+            this._panelTimeLabel.visible = showTime;
+
+        if (showTime && this._lastPanelTimeStr !== timeStr) {
+            this._panelTimeLabel.text = timeStr;
+            this._lastPanelTimeStr = timeStr;
+        }
+
+        // Quantize panel Cairo repaints (~120 visible steps) to avoid identical redraws every second
+        if (showBar || showCircle) {
+            const step = Math.round(this._engine.progress * 120);
+            const visualKey = `${mode}:${theme.cssClass}:${step}`;
+            if (this._lastPanelVisualKey !== visualKey) {
+                this._lastPanelVisualKey = visualKey;
+                if (showBar)
+                    this._panelBar.queue_repaint();
+                else
+                    this._panelCircle.queue_repaint();
+            }
+        }
+    }
+
+    _refreshPopup() {
+        const theme = this._currentTheme();
+        const phaseTheme = PHASE_THEMES[this._engine.phase] ?? PHASE_THEMES.work;
+        const mode = this._settings.get_string('display-mode');
+        const timeStr = formatTime(this._engine.remainingSeconds);
+        const remainingPct = Math.round((1 - this._engine.progress) * 100);
 
         // Popup Hero Card
         setPhaseClass(this._heroCard, theme.cssClass);
@@ -473,56 +533,83 @@ class TomatoIndicator extends PanelMenu.Button {
         const badgeText = this._engine.isPaused
             ? `⏸️ PAUSED · ${phaseTheme.shortLabel.toUpperCase()}`
             : `${phaseTheme.emoji} ${phaseTheme.label.toUpperCase()}`;
-        this._phaseBadge.text = badgeText;
-        this._todayLabel.text = `🍅 ${this._engine.completedToday} today`;
+        if (this._phaseBadge.text !== badgeText)
+            this._phaseBadge.text = badgeText;
+
+        const todayText = `🍅 ${this._engine.completedToday} today`;
+        if (this._todayLabel.text !== todayText)
+            this._todayLabel.text = todayText;
 
         // Switch popup hero visual to match display mode
-        this._clockHeroBox.visible = mode === 'clock';
-        this._barHeroBox.visible = mode === 'bar';
-        this._circleHeroBox.visible = mode === 'circle';
+        const isClock = mode === 'clock';
+        const isBar = mode === 'bar';
+        const isCircle = mode === 'circle';
+        if (this._clockHeroBox.visible !== isClock)
+            this._clockHeroBox.visible = isClock;
+        if (this._barHeroBox.visible !== isBar)
+            this._barHeroBox.visible = isBar;
+        if (this._circleHeroBox.visible !== isCircle)
+            this._circleHeroBox.visible = isCircle;
 
-        this._bigClockLabel.text = timeStr;
-        this._barTimeLabel.text = timeStr;
-        this._circleTimeLabel.text = timeStr;
-        this._circleSubLabel.text = `${remainingPct}% left`;
+        if (isClock && this._bigClockLabel.text !== timeStr)
+            this._bigClockLabel.text = timeStr;
+        if (isBar && this._barTimeLabel.text !== timeStr)
+            this._barTimeLabel.text = timeStr;
+        if (isCircle) {
+            if (this._circleTimeLabel.text !== timeStr)
+                this._circleTimeLabel.text = timeStr;
+            const subText = `${remainingPct}% left`;
+            if (this._circleSubLabel.text !== subText)
+                this._circleSubLabel.text = subText;
+        }
 
-        if (mode === 'clock')
-            this._miniBar.queue_repaint();
-        else if (mode === 'bar')
-            this._popupBar.queue_repaint();
-        else if (mode === 'circle')
-            this._popupCircle.queue_repaint();
+        const popupStep = Math.round(this._engine.progress * 240);
+        const popupVisualKey = `${mode}:${theme.cssClass}:${popupStep}`;
+        if (this._lastPopupVisualKey !== popupVisualKey) {
+            this._lastPopupVisualKey = popupVisualKey;
+            if (isClock)
+                this._miniBar.queue_repaint();
+            else if (isBar)
+                this._popupBar.queue_repaint();
+            else if (isCircle)
+                this._popupCircle.queue_repaint();
+        }
 
-        // Rebuild cycle pips cleanly
-        this._cycleRow.destroy_all_children();
+        // Only rebuild cycle pips when cycle count, phase, or active status actually changes
         const totalCycles = this._engine.cyclesBeforeLongBreak;
         const done = this._engine.completedInCycle;
-        for (let i = 0; i < totalCycles; i++) {
-            const pip = new St.Widget({style_class: 'tomato-pip'});
-            if (i < done)
-                pip.add_style_class_name('done');
-            else if (i === done && this._engine.phase === Phase.WORK && this._engine.hasStarted)
-                pip.add_style_class_name('active');
-            this._cycleRow.add_child(pip);
+        const cycleKey = `${totalCycles}:${done}:${this._engine.phase}:${this._engine.hasStarted}`;
+        if (this._lastCycleKey !== cycleKey) {
+            this._lastCycleKey = cycleKey;
+            this._cycleRow.destroy_all_children();
+            for (let i = 0; i < totalCycles; i++) {
+                const pip = new St.Widget({style_class: 'tomato-pip'});
+                if (i < done)
+                    pip.add_style_class_name('done');
+                else if (i === done && this._engine.phase === Phase.WORK && this._engine.hasStarted)
+                    pip.add_style_class_name('active');
+                this._cycleRow.add_child(pip);
+            }
+            this._cycleRow.add_child(new St.Label({
+                text: `Cycle ${Math.min(done + (this._engine.phase === Phase.WORK ? 1 : 0), totalCycles)}/${totalCycles}`,
+                style_class: 'tomato-cycle-text',
+            }));
         }
-        this._cycleRow.add_child(new St.Label({
-            text: `Cycle ${Math.min(done + (this._engine.phase === Phase.WORK ? 1 : 0), totalCycles)}/${totalCycles}`,
-            style_class: 'tomato-cycle-text',
-        }));
 
         // Next break / phase info
         const nextInfo = this._engine.getNextPhaseInfo();
         const autoOn = this._settings.get_boolean('auto-transition');
-        this._nextBreakLabel.text = `Up next: ${nextInfo.label} (${nextInfo.minutes} min)${autoOn ? ' · Auto' : ''}`;
+        const nextText = `Up next: ${nextInfo.label} (${nextInfo.minutes} min)${autoOn ? ' · Auto' : ''}`;
+        if (this._nextBreakLabel.text !== nextText)
+            this._nextBreakLabel.text = nextText;
 
         // Start/Pause button
         setPhaseClass(this._startPauseBtn, theme.cssClass);
-        if (this._engine.running)
-            this._startPauseBtn.label = '⏸ Pause';
-        else if (this._engine.isPaused)
-            this._startPauseBtn.label = '▶ Resume';
-        else
-            this._startPauseBtn.label = '▶ Start';
+        const startLabel = this._engine.running
+            ? '⏸ Pause'
+            : (this._engine.isPaused ? '▶ Resume' : '▶ Start');
+        if (this._startPauseBtn.label !== startLabel)
+            this._startPauseBtn.label = startLabel;
 
         // Phase switcher highlight
         const phaseClassMap = {
@@ -530,35 +617,24 @@ class TomatoIndicator extends PanelMenu.Button {
             [Phase.SHORT_BREAK]: 'selected-short',
             [Phase.LONG_BREAK]: 'selected-long',
         };
-        for (const [key, btn] of Object.entries(this._phaseButtons)) {
-            const cls = phaseClassMap[key];
-            if (this._engine.phase === key)
-                btn.add_style_class_name(cls);
-            else
-                btn.remove_style_class_name(cls);
-        }
+        for (const [key, btn] of Object.entries(this._phaseButtons))
+            setToggleClass(btn, phaseClassMap[key], this._engine.phase === key);
 
         // Display mode switcher highlight
-        for (const [key, btn] of Object.entries(this._modeButtons)) {
-            if (mode === key)
-                btn.add_style_class_name('selected-mode');
-            else
-                btn.remove_style_class_name('selected-mode');
-        }
+        for (const [key, btn] of Object.entries(this._modeButtons))
+            setToggleClass(btn, 'selected-mode', mode === key);
 
         // Footer toggles
-        this._autoBtn.label = autoOn ? 'Auto: On' : 'Auto: Off';
-        if (autoOn)
-            this._autoBtn.add_style_class_name('active');
-        else
-            this._autoBtn.remove_style_class_name('active');
+        const autoLabel = autoOn ? 'Auto: On' : 'Auto: Off';
+        if (this._autoBtn.label !== autoLabel)
+            this._autoBtn.label = autoLabel;
+        setToggleClass(this._autoBtn, 'active', autoOn);
 
         const soundOn = this._settings.get_boolean('sound-enabled');
-        this._soundBtn.label = soundOn ? '🔊 Sound' : '🔇 Muted';
-        if (soundOn)
-            this._soundBtn.add_style_class_name('active');
-        else
-            this._soundBtn.remove_style_class_name('active');
+        const soundLabel = soundOn ? '🔊 Sound' : '🔇 Muted';
+        if (this._soundBtn.label !== soundLabel)
+            this._soundBtn.label = soundLabel;
+        setToggleClass(this._soundBtn, 'active', soundOn);
     }
 
     _onPhaseComplete({fromPhase, toPhase, soundEvent, autoStarted, completedToday}) {
@@ -594,6 +670,10 @@ class TomatoIndicator extends PanelMenu.Button {
     }
 
     destroy() {
+        if (this._menuOpenSignalId) {
+            this.menu.disconnect(this._menuOpenSignalId);
+            this._menuOpenSignalId = 0;
+        }
         for (const id of this._settingsSignalIds)
             this._settings.disconnect(id);
         this._settingsSignalIds = [];
