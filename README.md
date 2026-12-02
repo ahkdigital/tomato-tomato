@@ -2,6 +2,9 @@
 
 A colorful, pastel-themed Pomodoro timer extension for GNOME Shell (46–52).
 
+<img width="2554" height="1599" alt="image" src="https://github.com/user-attachments/assets/b3450555-f7df-4d58-a9e2-074d42d0aaa1" />
+<img width="2554" height="1599" alt="image" src="https://github.com/user-attachments/assets/f814f387-f6a1-44f7-ab91-2f7e16b62e01" />
+
 ## Features
 
 - **Pastel Tomato Aesthetic:** Color-coded tomato tray icons and tinted UI pills tailored for dark/frosted GNOME Shell themes:
