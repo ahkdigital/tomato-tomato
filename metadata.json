@@ -1,0 +1,18 @@
+{
+  "uuid": "tomato-tomato@ahkdigital.github.io",
+  "name": "Tomato Tomato",
+  "description": "A colorful, fun Pomodoro timer with tomato tray icon, automatic & manual transitions, custom alert sounds, and Clock, Bar Graph, and Circle display modes.",
+  "url": "https://github.com/ahkdigital/tomato-tomato",
+  "settings-schema": "org.gnome.shell.extensions.tomato-tomato",
+  "gettext-domain": "tomato-tomato",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52"
+  ],
+  "version": 1
+}

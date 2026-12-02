@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bodyIdle" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#FFE6D4"/>
+      <stop offset="55%" stop-color="#FFD3B6"/>
+      <stop offset="100%" stop-color="#FFB997"/>
+    </radialGradient>
+    <linearGradient id="leafIdle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C7F5E3"/>
+      <stop offset="100%" stop-color="#A8E6CF"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 16 C16 15, 7 25, 8 39 C9 52, 19 60, 32 59 C45 60, 55 52, 56 39 C57 25, 48 15, 32 16 Z" fill="url(#bodyIdle)"/>
+  <ellipse cx="22" cy="30" rx="5.5" ry="9" transform="rotate(-24 22 30)" fill="#FFFFFF" opacity="0.38"/>
+  <circle cx="19" cy="42" r="2.2" fill="#FFFFFF" opacity="0.28"/>
+  <path d="M32 16 C31 11, 33 7, 37 5" fill="none" stroke="#8AD6BA" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M32 17 C27 12, 19 11, 15 15 C20 17, 25 18, 29 20 C24 22, 20 25, 19 28 C25 26, 29 23, 32 21 C35 23, 39 26, 45 28 C44 25, 40 22, 35 20 C39 18, 44 17, 49 15 C45 11, 37 12, 32 17 Z" fill="url(#leafIdle)"/>
+</svg>

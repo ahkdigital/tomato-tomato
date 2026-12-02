@@ -1,0 +1,332 @@
+/* Tomato Tomato — Pastel, colorful GNOME Shell Pomodoro extension */
+
+.tomato-panel-box {
+    spacing: 6px;
+    padding: 0 4px;
+}
+
+.tomato-panel-pill {
+    border-radius: 99px;
+    padding: 2px 9px;
+    spacing: 6px;
+    transition-duration: 180ms;
+}
+
+.tomato-panel-pill.phase-work {
+    background-color: rgba(255, 138, 128, 0.22);
+    border: 1px solid rgba(255, 154, 162, 0.48);
+}
+
+.tomato-panel-pill.phase-short-break {
+    background-color: rgba(152, 226, 198, 0.20);
+    border: 1px solid rgba(152, 226, 198, 0.48);
+}
+
+.tomato-panel-pill.phase-long-break {
+    background-color: rgba(181, 185, 255, 0.22);
+    border: 1px solid rgba(181, 185, 255, 0.48);
+}
+
+.tomato-panel-pill.phase-paused,
+.tomato-panel-pill.phase-idle {
+    background-color: rgba(255, 211, 182, 0.18);
+    border: 1px solid rgba(255, 211, 182, 0.42);
+}
+
+.tomato-panel-time {
+    font-feature-settings: "tnum";
+    font-weight: 700;
+    font-size: 0.95em;
+}
+
+.tomato-panel-bar {
+    width: 64px;
+    height: 16px;
+}
+
+.tomato-panel-circle {
+    width: 19px;
+    height: 19px;
+}
+
+/* Popup Menu Container */
+.tomato-popup-container {
+    width: 300px;
+    padding: 10px 14px 12px 14px;
+    spacing: 10px;
+}
+
+/* Pastel Hero Card */
+.tomato-hero-card {
+    border-radius: 16px;
+    padding: 14px 16px;
+    spacing: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition-duration: 200ms;
+}
+
+.tomato-hero-card.phase-work {
+    background-color: rgba(255, 138, 128, 0.15);
+    border-color: rgba(255, 154, 162, 0.36);
+}
+
+.tomato-hero-card.phase-short-break {
+    background-color: rgba(152, 226, 198, 0.15);
+    border-color: rgba(152, 226, 198, 0.36);
+}
+
+.tomato-hero-card.phase-long-break {
+    background-color: rgba(181, 185, 255, 0.16);
+    border-color: rgba(181, 185, 255, 0.38);
+}
+
+.tomato-hero-card.phase-paused,
+.tomato-hero-card.phase-idle {
+    background-color: rgba(255, 211, 182, 0.14);
+    border-color: rgba(255, 211, 182, 0.34);
+}
+
+.tomato-hero-top {
+    spacing: 8px;
+}
+
+/* Dark charcoal text (#1E1E2E) on bright pastel badges for crisp legibility */
+.tomato-phase-badge {
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 0.82em;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #1E1E2E;
+}
+
+.tomato-phase-badge.phase-work {
+    background-color: #FF8A80;
+}
+
+.tomato-phase-badge.phase-short-break {
+    background-color: #98E2C6;
+}
+
+.tomato-phase-badge.phase-long-break {
+    background-color: #B5B9FF;
+}
+
+.tomato-phase-badge.phase-paused,
+.tomato-phase-badge.phase-idle {
+    background-color: #FFD3B6;
+}
+
+.tomato-today-badge {
+    font-size: 0.82em;
+    font-weight: 700;
+    opacity: 0.88;
+}
+
+/* Big Clock Display */
+.tomato-big-time {
+    font-feature-settings: "tnum";
+    font-size: 2.8em;
+    font-weight: 800;
+    text-align: center;
+    padding: 2px 0;
+}
+
+.tomato-circle-time {
+    font-feature-settings: "tnum";
+    font-size: 2.0em;
+    font-weight: 800;
+    text-align: center;
+}
+
+.tomato-circle-sub {
+    font-size: 0.78em;
+    font-weight: 700;
+    opacity: 0.82;
+    text-align: center;
+}
+
+.tomato-popup-bar {
+    width: 244px;
+    height: 26px;
+}
+
+.tomato-popup-mini-bar {
+    width: 244px;
+    height: 10px;
+}
+
+.tomato-popup-circle {
+    width: 144px;
+    height: 144px;
+}
+
+.tomato-next-label {
+    font-size: 0.84em;
+    opacity: 0.88;
+    text-align: center;
+}
+
+/* Cycle Pips */
+.tomato-cycle-row {
+    spacing: 6px;
+    padding-top: 2px;
+}
+
+.tomato-pip {
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+.tomato-pip.done {
+    background-color: #FF8A80;
+}
+
+.tomato-pip.active {
+    background-color: #FFD3B6;
+    border: 1px solid #FF9AA2;
+}
+
+.tomato-cycle-text {
+    font-size: 0.80em;
+    font-weight: 700;
+    opacity: 0.84;
+    padding-left: 4px;
+}
+
+/* Primary Control Buttons */
+.tomato-controls-row {
+    spacing: 8px;
+}
+
+.tomato-btn {
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 0.90em;
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition-duration: 140ms;
+}
+
+.tomato-btn:hover {
+    background-color: rgba(255, 255, 255, 0.17);
+}
+
+.tomato-btn:active {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.tomato-btn-primary {
+    color: #1E1E2E;
+    border: none;
+}
+
+.tomato-btn-primary.phase-work {
+    background-color: #FF8A80;
+}
+
+.tomato-btn-primary.phase-work:hover {
+    background-color: #FF9AA2;
+}
+
+.tomato-btn-primary.phase-short-break {
+    background-color: #98E2C6;
+}
+
+.tomato-btn-primary.phase-short-break:hover {
+    background-color: #A8E6CF;
+}
+
+.tomato-btn-primary.phase-long-break {
+    background-color: #B5B9FF;
+}
+
+.tomato-btn-primary.phase-long-break:hover {
+    background-color: #C7CAFF;
+}
+
+.tomato-btn-primary.phase-paused,
+.tomato-btn-primary.phase-idle {
+    background-color: #FFD3B6;
+}
+
+.tomato-btn-primary.phase-paused:hover,
+.tomato-btn-primary.phase-idle:hover {
+    background-color: #FFE0CB;
+}
+
+/* Section Labels & Segmented Switchers */
+.tomato-section-label {
+    font-size: 0.76em;
+    font-weight: 700;
+    opacity: 0.68;
+    letter-spacing: 0.4px;
+    padding-top: 2px;
+}
+
+.tomato-segment-row {
+    spacing: 6px;
+}
+
+.tomato-seg-btn {
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 0.84em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition-duration: 140ms;
+}
+
+.tomato-seg-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.tomato-seg-btn.selected-work {
+    background-color: rgba(255, 138, 128, 0.28);
+    border-color: rgba(255, 154, 162, 0.72);
+}
+
+.tomato-seg-btn.selected-short {
+    background-color: rgba(152, 226, 198, 0.26);
+    border-color: rgba(152, 226, 198, 0.72);
+}
+
+.tomato-seg-btn.selected-long {
+    background-color: rgba(181, 185, 255, 0.28);
+    border-color: rgba(181, 185, 255, 0.72);
+}
+
+.tomato-seg-btn.selected-mode {
+    background-color: rgba(255, 211, 182, 0.24);
+    border-color: rgba(255, 211, 182, 0.70);
+}
+
+/* Footer Quick Toggles */
+.tomato-footer-row {
+    spacing: 6px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.tomato-mini-btn {
+    border-radius: 9px;
+    padding: 5px 8px;
+    font-size: 0.80em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid transparent;
+    transition-duration: 140ms;
+}
+
+.tomato-mini-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.tomato-mini-btn.active {
+    background-color: rgba(152, 226, 198, 0.22);
+    border-color: rgba(168, 230, 207, 0.55);
+}

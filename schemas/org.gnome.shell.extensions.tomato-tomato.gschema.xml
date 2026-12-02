@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.tomato-tomato.DisplayMode">
+    <value nick="clock" value="0"/>
+    <value nick="bar" value="1"/>
+    <value nick="circle" value="2"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.tomato-tomato"
+          path="/org/gnome/shell/extensions/tomato-tomato/">
+
+    <key name="work-minutes" type="i">
+      <default>25</default>
+      <range min="1" max="180"/>
+      <summary>Focus duration (minutes)</summary>
+      <description>Duration of a work/focus session in minutes. Standard Pomodoro is 25 minutes.</description>
+    </key>
+
+    <key name="short-break-minutes" type="i">
+      <default>5</default>
+      <range min="1" max="60"/>
+      <summary>Short break duration (minutes)</summary>
+      <description>Duration of a short break in minutes. Standard Pomodoro is 5 minutes.</description>
+    </key>
+
+    <key name="long-break-minutes" type="i">
+      <default>15</default>
+      <range min="1" max="120"/>
+      <summary>Long break duration (minutes)</summary>
+      <description>Duration of a long break in minutes. Standard Pomodoro is 15 minutes.</description>
+    </key>
+
+    <key name="cycles-before-long-break" type="i">
+      <default>4</default>
+      <range min="1" max="12"/>
+      <summary>Focus sessions before long break</summary>
+      <description>Number of completed focus sessions before earning a long break. Standard Pomodoro is 4.</description>
+    </key>
+
+    <key name="auto-transition" type="b">
+      <default>true</default>
+      <summary>Automatically transition between phases</summary>
+      <description>Automatically begin the next break or focus session when the current timer finishes.</description>
+    </key>
+
+    <key name="display-mode" type="s">
+      <choices>
+        <choice value="clock"/>
+        <choice value="bar"/>
+        <choice value="circle"/>
+      </choices>
+      <default>'clock'</default>
+      <summary>Timer display mode</summary>
+      <description>Visual timer mode shown in the top bar and popup: clock, bar, or circle.</description>
+    </key>
+
+    <key name="show-time-in-panel" type="b">
+      <default>true</default>
+      <summary>Show time label beside Bar/Circle indicator</summary>
+      <description>Display the remaining MM:SS time next to the bar graph or circle timer in the top bar.</description>
+    </key>
+
+    <key name="sound-enabled" type="b">
+      <default>true</default>
+      <summary>Enable alert sounds</summary>
+      <description>Play a sound alert when transitioning between focus sessions and breaks.</description>
+    </key>
+
+    <key name="work-complete-sound" type="s">
+      <default>''</default>
+      <summary>Custom sound for focus completion</summary>
+      <description>Absolute path to a custom audio file played when a focus session finishes. Leave empty for built-in chime.</description>
+    </key>
+
+    <key name="break-complete-sound" type="s">
+      <default>''</default>
+      <summary>Custom sound for break completion</summary>
+      <description>Absolute path to a custom audio file played when a break finishes. Leave empty for built-in chime.</description>
+    </key>
+
+    <key name="long-break-sound" type="s">
+      <default>''</default>
+      <summary>Custom sound for long break start</summary>
+      <description>Absolute path to a custom audio file played when earning a long break. Leave empty for built-in celebratory chime.</description>
+    </key>
+
+    <key name="notifications-enabled" type="b">
+      <default>true</default>
+      <summary>Show desktop notifications</summary>
+      <description>Display a GNOME desktop notification when transitioning phases.</description>
+    </key>
+
+  </schema>
+</schemalist>
